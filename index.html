@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Volvo OAuth Callback</title>
+<style>
+  body { font-family: -apple-system, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #222; }
+  h1 { font-size: 1.5em; }
+  .box { background: #f4f4f4; border: 1px solid #ddd; padding: 16px; margin: 16px 0; border-radius: 4px; }
+  code { font-family: Consolas, monospace; word-break: break-all; font-size: 0.95em; }
+  .ok { border-left: 4px solid #2a7; }
+  .err { border-left: 4px solid #c33; background: #fee; }
+  button { background: #000; color: #fff; border: 0; padding: 8px 16px; cursor: pointer; font-size: 1em; border-radius: 3px; }
+  button:active { opacity: 0.7; }
+  .hint { color: #666; font-size: 0.9em; }
+  #code-box code { font-size: 1.05em; }
+</style>
+</head>
+<body>
+
+<h1>Volvo OAuth Callback</h1>
+
+<div id="result"></div>
+
+<p class="hint">This static page receives the OAuth redirect from Volvo ID. Nothing is sent anywhere — the code stays in your browser. Copy it into the Python CLI to complete the login.</p>
+
+<script>
+const qs = new URLSearchParams(window.location.search);
+const code = qs.get("code");
+const state = qs.get("state");
+const error = qs.get("error");
+const errorDesc = qs.get("error_description");
+const out = document.getElementById("result");
+
+function esc(s) { return (s || "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+
+if (error) {
+  out.innerHTML = `
+    <div class="box err">
+      <h3>Error from Volvo ID</h3>
+      <p><b>${esc(error)}</b></p>
+      <p>${esc(errorDesc || "")}</p>
+    </div>`;
+} else if (code) {
+  out.innerHTML = `
+    <div class="box ok" id="code-box">
+      <h3>Authorization code received</h3>
+      <p>Copy this and paste it into the Python CLI:</p>
+      <p><code id="code">${esc(code)}</code></p>
+      <button onclick="navigator.clipboard.writeText(document.getElementById('code').innerText); this.innerText='Copied!'">Copy code</button>
+    </div>
+    <div class="box">
+      <p class="hint"><b>state</b> (for verification): <code>${esc(state)}</code></p>
+    </div>`;
+} else {
+  out.innerHTML = `
+    <div class="box">
+      <p>No OAuth parameters found. This page is the redirect target for Volvo ID login.</p>
+    </div>`;
+}
+</script>
+
+</body>
+</html>
